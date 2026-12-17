@@ -1,0 +1,8 @@
+evacuation_mission:
+  ros__parameters:
+    frame_id: map
+    robot_frame: base_footprint
+    require_amcl_pose: true
+    patrol_points: [1.6, 0.0, 0.0, 1.6, 1.8, 1.5708, 0.0, 1.7, 3.14159, 0.0, 0.0, 0.0]
+    exit_point: [1.7, 1.0, 0.0]
+    arrival_delay: 5.0

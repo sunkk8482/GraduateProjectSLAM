@@ -1,0 +1,1 @@
+"""Fire evacuation robot application."""

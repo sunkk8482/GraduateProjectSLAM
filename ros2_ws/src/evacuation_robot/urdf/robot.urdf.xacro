@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot name="evacuation_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Generic simulation dimensions, not a model of the physical robot. -->
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed"><parent link="base_footprint"/><child link="base_link"/><origin xyz="0 0 0.10"/></joint>
+  <link name="base_link">
+    <visual><geometry><box size="0.32 0.26 0.12"/></geometry><material name="body"><color rgba="0.8 0.15 0.1 1"/></material></visual>
+    <collision><geometry><box size="0.32 0.26 0.12"/></geometry></collision>
+    <inertial><mass value="5"/><inertia ixx="0.04" ixy="0" ixz="0" iyy="0.05" iyz="0" izz="0.08"/></inertial>
+  </link>
+  <xacro:macro name="wheel" params="side y">
+    <link name="${side}_wheel">
+      <visual><origin rpy="1.570796 0 0"/><geometry><cylinder radius="0.05" length="0.025"/></geometry></visual>
+      <collision><origin rpy="1.570796 0 0"/><geometry><cylinder radius="0.05" length="0.025"/></geometry></collision>
+      <inertial><mass value="0.2"/><inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/></inertial>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous"><parent link="base_link"/><child link="${side}_wheel"/><origin xyz="0 ${y} -0.05"/><axis xyz="0 1 0"/></joint>
+  </xacro:macro>
+  <xacro:wheel side="left" y="0.145"/><xacro:wheel side="right" y="-0.145"/>
+  <link name="caster"><visual><geometry><sphere radius="0.025"/></geometry></visual><collision><geometry><sphere radius="0.025"/></geometry></collision><inertial><mass value="0.1"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial></link>
+  <joint name="caster_joint" type="fixed"><parent link="base_link"/><child link="caster"/><origin xyz="-0.12 0 -0.075"/></joint>
+  <link name="base_scan"><visual><geometry><cylinder radius="0.04" length="0.04"/></geometry></visual><inertial><mass value="0.1"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial></link>
+  <joint name="scan_joint" type="fixed"><parent link="base_link"/><child link="base_scan"/><origin xyz="0.05 0 0.09"/></joint>
+  <gazebo reference="base_scan">
+    <sensor name="lidar" type="gpu_lidar"><topic>scan</topic><update_rate>10</update_rate><gz_frame_id>base_scan</gz_frame_id><lidar><scan><horizontal><samples>360</samples><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan><range><min>0.1</min><max>10.0</max><resolution>0.01</resolution></range></lidar><always_on>true</always_on><visualize>false</visualize></sensor>
+  </gazebo>
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint><right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.29</wheel_separation><wheel_radius>0.05</wheel_radius>
+      <topic>cmd_vel</topic><odom_topic>odom</odom_topic><tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id><child_frame_id>base_footprint</child_frame_id><odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+</robot>
