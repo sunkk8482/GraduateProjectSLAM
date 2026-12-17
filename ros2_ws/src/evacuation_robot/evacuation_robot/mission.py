@@ -31,7 +31,7 @@ class Mission(Node):
             raise ValueError('patrol_points must contain x, y, yaw triples and exit_point one triple')
         self.points = [values[i:i + 3] for i in range(0, len(values), 3)]
         self.index = 0
-        self.mode = 'patrol'
+        self.mode = 'waiting'
         self.goal_handle = None
         self.pending = False
         self.cancel_requested = False
@@ -46,8 +46,10 @@ class Mission(Node):
         self.lights = self.create_publisher(Int32, 'evacuation/light', 10)
         self.states = self.create_publisher(String, 'evacuation/state', 10)
         self.create_subscription(Bool, 'evacuation/request', self.request_exit, 10)
+        self.create_subscription(Bool, 'evacuation/alarm', self.on_alarm, 10)
         self.create_subscription(PoseWithCovarianceStamped, 'amcl_pose', self.on_localized, 10)
         self.create_timer(0.5, self.tick)
+        self.publish_state('waiting_for_alarm', 1)
 
     def publish_state(self, state, light):
         self.get_logger().info(state)
@@ -63,11 +65,16 @@ class Mission(Node):
             self.cancel_requested = True
             self.goal_handle.cancel_goal_async()
 
+    def on_alarm(self, msg):
+        if msg.data and self.mode == 'waiting':
+            self.mode = 'patrol'
+            self.publish_state('alarm_detected', 1)
+
     def on_localized(self, _msg):
         self.localized = True
 
     def tick(self):
-        if self.mode == 'failed' or self.pending or self.goal_handle is not None:
+        if self.mode in ('waiting', 'failed') or self.pending or self.goal_handle is not None:
             return
         if self.resume_at is not None:
             if self.get_clock().now() < self.resume_at:

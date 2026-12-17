@@ -6,3 +6,14 @@ evacuation_mission:
     patrol_points: [1.6, 0.0, 0.0, 1.6, 1.8, 1.5708, 0.0, 1.7, 3.14159, 0.0, 0.0, 0.0]
     exit_point: [1.7, 1.0, 0.0]
     arrival_delay: 5.0
+
+alarm_audio:
+  ros__parameters:
+    device: default
+    rms_threshold: 0.15
+    trigger_seconds: 1.0
+
+gpio_button:
+  ros__parameters:
+    button_pin: 20
+    debounce_ms: 1000

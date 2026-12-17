@@ -13,10 +13,16 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('map', description='Absolute path to a ROS map YAML file'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
+        DeclareLaunchArgument('enable_microphone', default_value='false'),
+        DeclareLaunchArgument('enable_voice', default_value='true'),
+        DeclareLaunchArgument('enable_gpio', default_value='false'),
         DeclareLaunchArgument('params_file', default_value=params),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(nav), launch_arguments={
             'map': LaunchConfiguration('map'), 'use_sim_time': LaunchConfiguration('use_sim_time'),
             'params_file': LaunchConfiguration('params_file')}.items()),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(mission), launch_arguments={
-            'use_sim_time': LaunchConfiguration('use_sim_time')}.items()),
+            'use_sim_time': LaunchConfiguration('use_sim_time'),
+            'enable_microphone': LaunchConfiguration('enable_microphone'),
+            'enable_voice': LaunchConfiguration('enable_voice'),
+            'enable_gpio': LaunchConfiguration('enable_gpio')}.items()),
     ])

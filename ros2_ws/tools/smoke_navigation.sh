@@ -27,10 +27,11 @@ ros2 run nav2_map_server map_saver_cli -f "$work_dir/map" --ros-args -p save_map
 kill -TERM -- "-$slam_pid"
 wait "$slam_pid" || true
 slam_pid=
-setsid ros2 launch evacuation_robot navigation.launch.py "map:=$work_dir/map.yaml" use_sim_time:=true >"$work_dir/navigation.log" 2>&1 &
+setsid ros2 launch evacuation_robot navigation.launch.py "map:=$work_dir/map.yaml" use_sim_time:=true enable_voice:=false >"$work_dir/navigation.log" 2>&1 &
 nav_pid=$!
 sleep 15
 timeout 15s ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped '{header: {frame_id: map}, pose: {pose: {orientation: {w: 1.0}}, covariance: [0.25, 0, 0, 0, 0, 0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0685]}}'
+timeout 15s ros2 topic pub --once /evacuation/alarm std_msgs/msg/Bool '{data: true}'
 # Wait for two completed patrol goals instead of relying on fixed delays.
 deadline=$((SECONDS + 150))
 while [ "$(grep -c 'patrol_waypoint_reached' "$work_dir/navigation.log" || true)" -lt 2 ]; do
